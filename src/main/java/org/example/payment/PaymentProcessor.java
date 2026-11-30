@@ -4,17 +4,17 @@ import org.example.model.Order;
 import org.example.model.PaymentResult;
 
 public class PaymentProcessor {
-    public PaymentResult process(Order order, PaymentMethod paymentMethod){
-        if (order.isPaid()){
-            return new PaymentResult (false, "Order has been paid");
+    public PaymentResult process(Order order, PaymentMethod paymentMethod) {
+        if (order.isPaid()) {
+            return new PaymentResult(false, "Order has been paid");
         }
-        if(order.getItems().isEmpty()){
-            return new PaymentResult (false, "Order has no items");
+        if (order.getItems().isEmpty()) {
+            return new PaymentResult(false, "Order has no items");
         }
 
         PaymentResult result = paymentMethod.pay(order.calculateTotal());
 
-        if(result.isSuccessful()){
+        if (result.isSuccessful()) {
             order.markAsPaid();
         }
 

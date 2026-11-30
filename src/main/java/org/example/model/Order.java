@@ -11,72 +11,76 @@ public class Order {
 
     public Order(Builder builder) {
         this.customerName = builder.customerName;
-        this.items = builder.items;
+        this.items = new ArrayList<>(builder.items);
         this.status = OrderStatus.NEW;
     }
 
-    public void addItem(OrderItem item){
-        if (OrderStatus.PAID.equals(status)){
+    public void addItem(OrderItem item) {
+        if (OrderStatus.PAID.equals(status)) {
             System.out.println("Order already paid.");
-        }
-        else {
+        } else {
             items.add(item);
         }
     }
 
-    public double calculateTotal(){
+    public double calculateTotal() {
         double total = 0;
-        for (OrderItem item : items){
+        for (OrderItem item : items) {
             total += item.calculateTotal();
         }
         return discount.apply(total);
     }
 
-    public void markAsPaid(){
-        if (items.isEmpty()){
+    public void markAsPaid() {
+        if (items.isEmpty()) {
             System.out.println("Order has no items.");
-        }
-        else {
+        } else {
             this.status = OrderStatus.PAID;
         }
     }
 
-    public void applyDiscount(Discount discount){
+    public void applyDiscount(Discount discount) {
         this.discount = discount;
     }
 
-    public boolean isPaid(){
+    public boolean isPaid() {
         return this.status == OrderStatus.PAID;
     }
 
     public List<OrderItem> getItems() {
-        return items;
+        return List.copyOf(items);
     }
+
     public String getCustomerName() {
         return customerName;
     }
+
     public OrderStatus getStatus() {
         return status;
     }
-    public static Builder builder(){
+
+    public static Builder builder() {
         return new Builder();
     }
-    public static class Builder{
+
+    public static class Builder {
         private String customerName;
-        private List<OrderItem> items = new ArrayList<>();
-        public Builder customerName(String customerName){
+        private final List<OrderItem> items = new ArrayList<>();
+
+        public Builder customerName(String customerName) {
             this.customerName = customerName;
             return this;
         }
-        public Builder addItem(OrderItem item){
+
+        public Builder addItem(OrderItem item) {
             this.items.add(item);
             return this;
         }
-        public Order build(){
-            if (customerName == null || customerName.isBlank()){
+
+        public Order build() {
+            if (customerName == null || customerName.isBlank()) {
                 throw new IllegalArgumentException("Invalid customer name.");
-            }
-            else {
+            } else {
                 return new Order(this);
             }
         }

@@ -2,7 +2,7 @@ package org.example.payment;
 
 import org.example.model.PaymentResult;
 
-public class GiftCardPayment extends PaymentMethod{
+public class GiftCardPayment extends PaymentMethod {
     private final String code;
     private double balance;
 
@@ -13,12 +13,12 @@ public class GiftCardPayment extends PaymentMethod{
     }
 
     @Override
-    public PaymentResult processPayment(double amount){
-        if (code == null || code.isBlank()){
-            return new PaymentResult (false, "Invalid code");
+    public PaymentResult processPayment(double amount) {
+        if (code == null || code.isBlank()) {
+            return new PaymentResult(false, "Invalid code");
         }
 
-        if (amount > balance || balance < 0){
+        if (amount > balance || balance < 0) {
             return new PaymentResult(false, "Amount exceeds balance");
         }
 
