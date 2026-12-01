@@ -2,6 +2,8 @@ package org.example.payment;
 
 import org.example.model.PaymentResult;
 
+import java.math.BigDecimal;
+
 public class CreditCardPayment extends PaymentMethod {
     private final String cardNumber;
     private final String cardHolderName;
@@ -13,8 +15,13 @@ public class CreditCardPayment extends PaymentMethod {
     }
 
     @Override
-    public PaymentResult processPayment(double amount) {
-        // TODO: add basic validations
+    public PaymentResult processPayment(BigDecimal amount) {
+        if (cardNumber == null || !cardNumber.matches("\\d{16}")) {
+            return new PaymentResult(false, "Invalid card number");
+        }
+        if (cardHolderName == null || cardHolderName.isBlank()) {
+            return new PaymentResult(false, "Invalid card holder name");
+        }
         return new PaymentResult(true, "Paid " + amount + " using credit card ending with " + cardNumber.substring(cardNumber.length() - 4));
     }
 }

@@ -1,31 +1,24 @@
 package org.example.config;
 
+import lombok.Getter;
+
 // Singleton configuration class
+@Getter
 public class AppConfig {
-    private static AppConfig instance;
+    private static final AppConfig INSTANCE = new AppConfig();
 
     private final String applicationName;
     private final String currency;
     private final double taxRate;
 
-    private AppConfig(){
+    private AppConfig() {
         this.applicationName = "Bootcamp Payment App";
         this.currency = "EUR";
         this.taxRate = 0.21;
     }
 
-    public static AppConfig getInstance(){
-        // TODO
-        return null;
+    public static AppConfig getInstance() {
+        return INSTANCE;
     }
 
-    public String getApplicationName() {
-        return applicationName;
-    }
-    public String getCurrency() {
-        return currency;
-    }
-    public double getTaxRate() {
-        return taxRate;
-    }
 }

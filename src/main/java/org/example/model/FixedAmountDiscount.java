@@ -1,6 +1,17 @@
 package org.example.model;
 
-public class FixedAmountDiscount {
-    // TODO
-    // 'apply' formula: Math.max(0,originalAmount - amount)
+import java.math.BigDecimal;
+
+public class FixedAmountDiscount extends Discount {
+    private final BigDecimal amount;
+
+    public FixedAmountDiscount(String code, BigDecimal amount) {
+        super(code);
+        this.amount = amount;
+    }
+
+    @Override
+    public BigDecimal apply(BigDecimal originalAmount) {
+        return originalAmount.subtract(amount).max(BigDecimal.ZERO);
+    }
 }
