@@ -1,11 +1,18 @@
 package org.example.model;
 
+import lombok.Getter;
+import org.example.config.AppConfig;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
 public class Order {
+    @Getter
     private final String customerName;
     private final List<OrderItem> items;
+    @Getter
     private OrderStatus status;
     private Discount discount = new NoDiscount();
 
@@ -23,12 +30,15 @@ public class Order {
         }
     }
 
-    public double calculateTotal() {
-        double total = 0;
+    public BigDecimal calculateTotal() {
+        BigDecimal subtotal = BigDecimal.ZERO;
         for (OrderItem item : items) {
-            total += item.calculateTotal();
+            subtotal = subtotal.add(item.calculateTotal());
         }
-        return discount.apply(total);
+        BigDecimal discountedTotal = discount.apply(subtotal);
+        BigDecimal taxRate = BigDecimal.valueOf(AppConfig.getInstance().getTaxRate());
+        BigDecimal taxAmount = discountedTotal.multiply(taxRate);
+        return discountedTotal.add(taxAmount).setScale(2, RoundingMode.HALF_UP);
     }
 
     public void markAsPaid() {
@@ -49,14 +59,6 @@ public class Order {
 
     public List<OrderItem> getItems() {
         return List.copyOf(items);
-    }
-
-    public String getCustomerName() {
-        return customerName;
-    }
-
-    public OrderStatus getStatus() {
-        return status;
     }
 
     public static Builder builder() {

@@ -2,17 +2,20 @@ package org.example.menu;
 
 import org.example.config.AppConfig;
 import org.example.model.Order;
+import org.example.model.OrderHistory;
 import org.example.model.OrderItem;
 import org.example.model.PaymentResult;
 import org.example.payment.PaymentMethod;
 import org.example.payment.PaymentMethodFactory;
 import org.example.payment.PaymentProcessor;
 
+import java.math.BigDecimal;
 import java.util.Scanner;
 
 public class ConsoleMenu {
     private final Scanner scanner = new Scanner(System.in);
     private final PaymentProcessor paymentProcessor = new PaymentProcessor();
+    private final OrderHistory orderHistory = new OrderHistory();
 
     private Order currentOrder;
 
@@ -31,6 +34,7 @@ public class ConsoleMenu {
                 case 2 -> addItem();
                 case 3 -> viewOrder();
                 case 4 -> payOrder();
+                case 5 -> viewOrderHistory();
                 case 0 -> running = false;
                 default -> System.out.println("Invalid option");
             }
@@ -57,16 +61,29 @@ public class ConsoleMenu {
 
         String itemName = readNonBlank("Enter item name: ");
 
-        double price = readDouble("Price:");
+        BigDecimal price = readBigDecimal("Price:");
 
         int quantity = readInt("Quantity:");
 
-        if (price <= 0 || quantity <= 0) {
+        if (price.compareTo(BigDecimal.ZERO) <= 0 || quantity <= 0) {
             System.out.println("Invalid price or quantity , price and quantity must be greater than 0");
             return;
         }
         currentOrder.addItem(new OrderItem(itemName, price, quantity));
         System.out.println("Item added to order");
+    }
+
+    private void viewOrderHistory() {
+        if (orderHistory.checkIfEmpty()) {
+            System.out.println("There are no orders in the history.");
+            return;
+        }
+        for (Order order : orderHistory.getOrders()) {
+            System.out.println("Name: " + order.getCustomerName()
+                    + " | Status: " + order.getStatus()
+                    + " | Items amount: " + order.getItems().size()
+                    + " | Total: " + order.calculateTotal());
+        }
     }
 
     private void viewOrder() {
@@ -85,6 +102,7 @@ public class ConsoleMenu {
         System.out.println("Total: " + currentOrder.calculateTotal());
     }
 
+
     private void payOrder() {
         if (checkOrderExistence(currentOrder, "No order has been added!")) {
             return;
@@ -94,6 +112,7 @@ public class ConsoleMenu {
                 1. Credit Card
                 2. PayPal
                 3. Gift Card
+                4. Bank Transfer
                 """);
         int option = readInt("Payment Method: ");
 
@@ -101,6 +120,7 @@ public class ConsoleMenu {
             case 1 -> createCreditCardPayment();
             case 2 -> createPaypalPayment();
             case 3 -> createGiftCardPayment();
+            case 4 -> createBankTransferPayment();
             default -> null;
         };
 
@@ -111,6 +131,10 @@ public class ConsoleMenu {
 
         PaymentResult result = paymentProcessor.process(currentOrder, paymentMethod);
         System.out.println(result.getMessage());
+
+        if (result.isSuccessful()) {
+            orderHistory.addOrder(currentOrder);
+        }
     }
 
     private PaymentMethod createCreditCardPayment() {
@@ -133,9 +157,17 @@ public class ConsoleMenu {
     private PaymentMethod createGiftCardPayment() {
         String code = readNonBlank("Please enter code:");
 
-        double balance = readDouble("Gift card balance:");
+        BigDecimal balance = readBigDecimal("Gift card balance:");
 
         return PaymentMethodFactory.createGiftCardPayment(code, balance);
+    }
+
+    private PaymentMethod createBankTransferPayment() {
+        String accountHolderName = readNonBlank("Please enter account holder name:");
+
+        String accountNumberIban = readNonBlank("Please enter account number iban:");
+
+        return PaymentMethodFactory.createBankTransferPayment(accountHolderName, accountNumberIban);
     }
 
     private void printMenu() {
@@ -144,6 +176,7 @@ public class ConsoleMenu {
                 2. Add item to order
                 3. View order
                 4. Pay order
+                5. View order history
                 0. Exit
                 """);
     }
@@ -172,7 +205,7 @@ public class ConsoleMenu {
         }
     }
 
-    private double readDouble(String prompt) {
+    private BigDecimal readBigDecimal(String prompt) {
         while (true) {
             System.out.print(prompt);
             String input = scanner.nextLine().trim();
@@ -181,7 +214,7 @@ public class ConsoleMenu {
                 continue;
             }
             try {
-                return Double.parseDouble(input);
+                return new BigDecimal(input);
             } catch (NumberFormatException e) {
                 System.out.println("Invalid number. Please enter a valid decimal number.");
             }

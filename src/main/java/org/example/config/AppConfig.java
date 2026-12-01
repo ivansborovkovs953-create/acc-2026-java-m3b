@@ -1,6 +1,9 @@
 package org.example.config;
 
+import lombok.Getter;
+
 // Singleton configuration class
+@Getter
 public class AppConfig {
     private static final AppConfig INSTANCE = new AppConfig();
 
@@ -18,15 +21,4 @@ public class AppConfig {
         return INSTANCE;
     }
 
-    public String getApplicationName() {
-        return applicationName;
-    }
-
-    public String getCurrency() {
-        return currency;
-    }
-
-    public double getTaxRate() {
-        return taxRate;
-    }
 }

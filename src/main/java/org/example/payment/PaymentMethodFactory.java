@@ -1,5 +1,7 @@
 package org.example.payment;
 
+import java.math.BigDecimal;
+
 public class PaymentMethodFactory {
     private PaymentMethodFactory() {
     }
@@ -12,7 +14,11 @@ public class PaymentMethodFactory {
         return new PaypalPayment(email);
     }
 
-    public static PaymentMethod createGiftCardPayment(String code, double balance) {
+    public static PaymentMethod createGiftCardPayment(String code, BigDecimal balance) {
         return new GiftCardPayment(code, balance);
+    }
+
+    public static PaymentMethod createBankTransferPayment(String accountHolderName, String accountNumberIban) {
+        return new BankTransferPayment(accountHolderName, accountNumberIban);
     }
 }
